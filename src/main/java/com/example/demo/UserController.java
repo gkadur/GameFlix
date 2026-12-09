@@ -37,7 +37,8 @@ public class UserController {
                         "id", user.getId(),
                         "email", user.getEmail(),
                         "username", user.getUsername(),
-                        "createdAt", user.getCreatedAt().toString()
+                        "role", user.getRole(),
+                        "createdAt", String.valueOf(user.getCreatedAt())
                 )
         );
     }

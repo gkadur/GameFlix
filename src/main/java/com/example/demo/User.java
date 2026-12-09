@@ -25,6 +25,9 @@ public class User {
     @Column(nullable = false, length = 100)
     private String username;
 
+    @Column(nullable = false, length = 20)
+    private String role = "USER";
+
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -61,5 +64,13 @@ public class User {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

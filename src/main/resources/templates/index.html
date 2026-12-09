@@ -2,9 +2,1779 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameFlix</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f2fa;
+            margin: 0;
+            color: #29243a;
+        }
+
+        .container {
+            background: white;
+            width: 350px;
+            max-width: calc(100% - 60px);
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #ddd;
+        }
+
+        .dashboard {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        h1, h2 {
+            color: #7654d6;
+        }
+
+        input, textarea {
+            box-sizing: border-box;
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button {
+            background: #7654d6;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px 3px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #6040bd;
+        }
+
+        .secondary {
+            background: #e9e4f7;
+            color: #6040bd;
+        }
+
+        .delete-button {
+            background: #b83250;
+        }
+
+        .delete-button:hover {
+            background: #92243c;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px #e5e1ee;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logout-button {
+            background: #e9e4f7;
+            color: #6040bd;
+        }
+
+        .logout-button:hover {
+            background: #d9cff2;
+        }
+        .profile-button {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            padding: 0;
+            overflow: hidden;
+            background: #e9e4f7;
+            color: #6040bd;
+            font-size: 20px;
+        }
+
+        .profile-button img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .game-item, .history-item {
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        .game-image, .history-image {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .profile-row {
+            margin: 15px 0;
+        }
+
+        .profile-row label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        #message, #employeeMessage {
+            color: #7654d6;
+        }
+
+        #employeePanel {
+            background: #f4f0ff;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 8px;
+            border: 1px solid #d9cdf7;
+        }
+
+        #gameImagePreview {
+            display: block;
+            max-width: 200px;
+            max-height: 200px;
+            object-fit: contain;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+
+        .inline-edit-form {
+            background: #f4f0ff;
+            border: 1px solid #d9cdf7;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 12px 0;
+        }
+
+        .inline-edit-form label,
+        .employee-add-form label {
+            display: block;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .inline-edit-form img,
+        .employee-add-form img {
+            display: block;
+            max-width: 200px;
+            max-height: 200px;
+            object-fit: contain;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+
+        .employee-actions {
+            margin-top: 12px;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #ddd;
+            margin: 25px 0;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                padding: 12px;
+                margin: 10px auto;
+            }
+
+            header {
+                gap: 10px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+        }
+
+        /* Rating and details windows */
+        .rating-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .rating-modal,
+        .details-modal {
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .rating-modal h2,
+        .details-modal h2 {
+            margin-top: 0;
+        }
+
+        .star-selector {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin: 20px 0 10px;
+        }
+
+        .star-button {
+            font-size: 42px;
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .selected-rating,
+        .rating-stars {
+            color: #e5a000;
+            font-weight: bold;
+        }
+
+        .selected-rating {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .rating-modal textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .public-review-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0 20px;
+        }
+
+        .cancel-button {
+            background: #777;
+            margin-left: 8px;
+        }
+
+        .my-review {
+            background: #f3f0fa;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .my-review h4 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .my-review p {
+            margin: 6px 0;
+        }
+
+        .review-privacy {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .details-image {
+            width: 100%;
+            max-height: 230px;
+            object-fit: contain;
+            margin-bottom: 15px;
+        }
+
+        .public-review-item {
+            border-top: 1px solid #ddd;
+            padding: 12px 0;
+        }
+
+        .public-review-item p {
+            margin: 6px 0;
+        }
+
+        @media (max-width: 500px) {
+            .rating-modal,
+            .details-modal {
+                padding: 18px;
+            }
+
+            .star-button {
+                font-size: 34px;
+            }
+        }
+
+        /* Stack game session form fields vertically */
+        #sessionModal label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+        }
+
+        #sessionModal select,
+        #sessionModal input {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+        .game-play-time {
+            font-weight: bold;
+            color: #6b4caf;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+    </style>
 </head>
+
 <body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="container">
+    <h1>GameFlix</h1>
+    <h2>Login</h2>
+
+    <p>Welcome back! Please log in.</p>
+
+    <input id="loginEmail" type="email" placeholder="Email">
+    <input id="loginPassword" type="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <p>Don't have an account?</p>
+    <button class="secondary" onclick="showRegistration()">Create Account</button>
+
+    <p id="loginMessage"></p>
+</div>
+
+<!-- REGISTRATION -->
+<div id="registerPage" class="container hidden">
+    <h1>GameFlix</h1>
+    <h2>Create Account</h2>
+
+    <input id="registerEmail" type="email" placeholder="Email">
+    <input id="registerUsername" placeholder="Username">
+    <input id="registerPassword" type="password" placeholder="Password">
+
+    <button onclick="register()">Register</button>
+    <button class="secondary" onclick="showLogin()">Back to Login</button>
+
+    <p id="registerMessage"></p>
+</div>
+
+<!-- MAIN PAGE -->
+<div id="mainPage" class="dashboard hidden">
+
+    <header>
+        <h1>GameFlix</h1>
+
+        <div class="header-actions">
+            <button class="logout-button" onclick="logout()">Logout</button>
+
+            <button class="profile-button" onclick="openProfile()" title="My Profile">
+                <img id="profileThumbnail" class="hidden" alt="Profile">
+                <span id="profileInitial">👤</span>
+            </button>
+        </div>
+    </header>
+
+    <p id="welcomeMessage"></p>
+
+    <button id="myLibraryButton" onclick="openLibrary()">My Library</button>
+    <button id="browseGamesButton" onclick="openCatalog()">Browse Games</button>
+    <button id="logSessionButton" onclick="openSessionForm()">Log Game Session</button>
+    <button id="employeeGamesButton" onclick="openGames()" class="hidden">Manage Games</button>
+    <button id="historyButton" onclick="openHistory()">Game History</button>
+
+    <p id="message"></p>
+
+    <!-- GAMES -->
+    <div id="gamesSection" class="section">
+        <h2 id="gamesHeading">My Library</h2>
+
+        <div id="catalogSearch" class="hidden">
+            <input
+                    id="gameSearch"
+                    type="text"
+                    placeholder="Search games by title..."
+                    oninput="filterGames()"
+            >
+        </div>
+
+        <div id="games"></div>
+
+        <div id="employeeLibraryControls" class="hidden">
+            <hr>
+            <h2>Employee Game Management</h2>
+            <p>Manage the games available in the GameFlix library.</p>
+            <button onclick="openAddGame()">Add New Game</button>
+        </div>
+    </div>
+
+    <!-- EMPLOYEE ADD GAME SCREEN -->
+    <div id="employeeAddSection" class="section hidden">
+        <h2>Add a New Game</h2>
+        <p>Enter the game details and choose a cover image from your computer.</p>
+
+        <div class="employee-add-form">
+            <label for="newGameTitle">Game Title</label>
+            <input id="newGameTitle" placeholder="Game Title">
+
+            <label for="newGameGenre">Genre</label>
+            <input id="newGameGenre" placeholder="Genre">
+
+            <label for="newGameDescription">Description</label>
+            <textarea id="newGameDescription" placeholder="Game Description"></textarea>
+
+            <label for="newGameImage">Game Cover Image</label>
+            <input
+                id="newGameImage"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onchange="previewNewGameImage()"
+            >
+            <p>Maximum image size: 5 MB.</p>
+            <img id="newGameImagePreview" class="hidden" alt="Game cover preview">
+        </div>
+
+        <button onclick="saveNewGame()">Save New Game</button>
+        <button class="secondary" onclick="openGames()">Cancel</button>
+        <p id="employeeMessage"></p>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profileSection" class="section hidden">
+        <h2>My Profile</h2>
+
+        <div class="profile-row">
+            <label for="displayName">Display Name</label>
+            <input id="displayName" placeholder="Display Name">
+        </div>
+
+        <div class="profile-row">
+            <label for="bio">Bio</label>
+            <textarea id="bio" placeholder="Tell us about yourself"></textarea>
+        </div>
+
+        <div class="profile-row">
+            <label for="profileImage">Profile Picture</label>
+            <input
+                id="profileImage"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onchange="previewProfileImage()"
+            >
+            <p>Choose an image from your computer. Maximum size: 5 MB.</p>
+            <img
+                id="profileImagePreview"
+                class="hidden"
+                alt="Profile picture preview"
+                style="width:120px;height:120px;object-fit:cover;border-radius:50%;"
+            >
+        </div>
+
+        <button onclick="updateProfile()">Save Changes</button>
+        <button class="secondary" onclick="openGames()">Back to Games</button>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="historySection" class="section hidden">
+        <h2>Game History</h2>
+        <div id="historyResults"></div>
+    </div>
+
+</div>
+
+<script>
+    let token = null;
+    let isEmployee = false;
+    let newGamePreviewUrl = null;
+    let profilePreviewUrl = null;
+
+    let currentGames = [];
+    let currentGameView = "library";
+
+    // PAGE NAVIGATION
+
+    function showRegistration() {
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("registerPage").classList.remove("hidden");
+    }
+
+    function showLogin() {
+        document.getElementById("registerPage").classList.add("hidden");
+        document.getElementById("loginPage").classList.remove("hidden");
+    }
+
+    function showSection(sectionId) {
+        document.querySelectorAll("#mainPage .section").forEach(section => {
+            section.classList.add("hidden");
+        });
+        document.getElementById(sectionId).classList.remove("hidden");
+    }
+
+    // AUTHENTICATION
+
+    function authHeaders() {
+        return {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+        };
+    }
+
+    async function login() {
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                email: document.getElementById("loginEmail").value,
+                password: document.getElementById("loginPassword").value
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            token = data.token;
+            localStorage.setItem("token", token);
+
+            document.getElementById("loginPage").classList.add("hidden");
+            document.getElementById("mainPage").classList.remove("hidden");
+
+            await loadCurrentUser();
+            await openGames();
+            loadProfileThumbnail();
+        } else {
+            document.getElementById("loginMessage").textContent =
+                "Login failed. Please check your information.";
+        }
+    }
+
+    async function register() {
+        const response = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                email: document.getElementById("registerEmail").value,
+                username: document.getElementById("registerUsername").value,
+                password: document.getElementById("registerPassword").value
+            })
+        });
+
+        document.getElementById("registerMessage").textContent =
+            response.ok
+                ? "Account created! Please log in."
+                : "Registration failed. Please check your information.";
+    }
+
+    async function loadCurrentUser() {
+        const response = await fetch("/api/users/me", {
+            headers: authHeaders()
+        });
+
+        if (!response.ok) {
+            alert("Could not load your account information.");
+            return;
+        }
+
+        const user = await response.json();
+        isEmployee = user.role === "EMPLOYEE";
+
+        document.getElementById("logSessionButton").style.display =
+            isEmployee ? "none" : "inline-block";
+
+        document.getElementById("historyButton").classList.toggle("hidden", isEmployee);
+
+        document.getElementById("employeeLibraryControls").classList.toggle("hidden", !isEmployee);
+
+        document.getElementById("myLibraryButton").classList.toggle("hidden", isEmployee);
+        document.getElementById("browseGamesButton").classList.toggle("hidden", isEmployee);
+        document.getElementById("employeeGamesButton").classList.toggle("hidden", !isEmployee);
+
+        document.getElementById("welcomeMessage").textContent =
+            isEmployee
+                ? "Welcome, Employee " + user.username + "!"
+                : "Welcome to GameFlix, " + user.username + "!";
+    }
+
+    // GAME LIBRARY
+
+    // GAME LIBRARY
+
+    async function openGames() {
+        // Employees continue to see the complete game catalog.
+        if (isEmployee) {
+            await openCatalog();
+        } else {
+            await openLibrary();
+        }
+    }
+
+    async function openLibrary() {
+        if (isEmployee) return;
+
+        currentGameView = "library";
+        showSection("gamesSection");
+
+        document.getElementById("gamesHeading").textContent = "My Library";
+        document.getElementById("catalogSearch").classList.add("hidden");
+
+        await loadGames();
+    }
+
+    async function openCatalog() {
+        currentGameView = "catalog";
+        showSection("gamesSection");
+
+        document.getElementById("gamesHeading").textContent =
+            isEmployee ? "Game Catalog" : "Browse Games";
+
+        document.getElementById("catalogSearch").classList.toggle(
+            "hidden",
+            isEmployee
+        );
+
+        document.getElementById("gameSearch").value = "";
+
+        await loadGames();
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    async function loadGames() {
+        const area = document.getElementById("games");
+        area.textContent = "Loading games...";
+
+
+        let response;
+
+        if (currentGameView === "library" && !isEmployee) {
+            response = await fetch("/api/library", {
+                headers: authHeaders()
+            });
+        } else {
+            response = await fetch("/api/games");
+        }
+
+        if (!response.ok) {
+            area.textContent = "Could not load games.";
+            return;
+        }
+
+        let games = await response.json();
+
+        // In the catalog, check which games are already in the user's library.
+        if (currentGameView === "catalog" && !isEmployee) {
+            const libraryResponse = await fetch("/api/library", {
+                headers: authHeaders()
+            });
+
+            if (!libraryResponse.ok) {
+                area.textContent = "Could not load your library.";
+                return;
+            }
+
+            const libraryGames = await libraryResponse.json();
+            const libraryIds = new Set(
+                libraryGames.map(game => game.gameId)
+            );
+
+            games = games.map(game => ({
+                ...game,
+                alreadyAdded: libraryIds.has(game.gameId)
+            }));
+        }
+
+        currentGames = games;
+        displayGames(currentGames);
+    }
+
+    function filterGames() {
+        const search = document.getElementById("gameSearch")
+            .value.trim().toLowerCase();
+
+        const filteredGames = currentGames.filter(game =>
+            (game.title || "").toLowerCase().includes(search)
+        );
+
+        displayGames(filteredGames);
+    }
+
+
+    function displayGames(games) {
+        const area = document.getElementById("games");
+        area.innerHTML = "";
+        const playTimeLabels = {};
+
+        games.forEach(game => {
+            const item = document.createElement("div");
+            item.className = "game-item";
+            item.id = "game-" + game.gameId;
+
+            if (game.imageUrl) {
+                const image = document.createElement("img");
+                image.src = game.imageUrl;
+                image.className = "game-image";
+                image.alt = game.title || "Game cover";
+                image.style.cursor = "pointer";
+                image.onclick = () => openGameDetails(game.gameId);
+                item.appendChild(image);
+            }
+
+            const title = document.createElement("h3");
+            title.textContent = game.title || "";
+            title.style.cursor = "pointer";
+            title.onclick = () => openGameDetails(game.gameId);
+
+            const genre = document.createElement("p");
+            genre.textContent = game.genre || "";
+
+            const description = document.createElement("p");
+            description.textContent = game.description || "";
+
+            item.append(title, genre, description);
+
+            // Show total play time for regular users in their library
+            if (!isEmployee && currentGameView === "library") {
+                const playTime = document.createElement("p");
+                playTime.className = "game-play-time";
+                playTime.textContent = "Total time played: Loading...";
+
+                item.appendChild(playTime);
+
+                playTimeLabels[game.gameId] = playTime;
+            }
+
+            // Employee game controls
+            if (isEmployee) {
+                const actions = document.createElement("div");
+                actions.className = "employee-actions";
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit Game";
+                editButton.onclick = () => startEditGame(game);
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete Game";
+                deleteButton.className = "delete-button";
+                deleteButton.onclick = () => deleteGame(game.gameId);
+
+                actions.append(editButton, deleteButton);
+                item.appendChild(actions);
+
+            } else if (currentGameView === "library") {
+
+                // Button to rate or edit an existing rating
+                const rateButton = document.createElement("button");
+                rateButton.textContent = "Rate Game";
+                rateButton.onclick = () => rateGame(game.gameId);
+
+                const removeButton = document.createElement("button");
+                removeButton.textContent = "Remove from Library";
+                removeButton.className = "delete-button";
+                removeButton.onclick = () => removeFromLibrary(game.gameId);
+
+                const detailsButton = document.createElement("button");
+                detailsButton.textContent = "View Details & Reviews";
+                detailsButton.onclick = () => openGameDetails(game.gameId);
+
+                item.append(rateButton, removeButton, detailsButton);
+
+                // Load the user's existing rating and review
+                loadMyReviewForCard(game.gameId, item, rateButton);
+
+            } else {
+                if (game.alreadyAdded) {
+                    const addedText = document.createElement("p");
+                    addedText.textContent = "Already in your library";
+                    item.appendChild(addedText);
+                } else {
+                    const addButton = document.createElement("button");
+                    addButton.textContent = "Add to Library";
+                    addButton.onclick = () => addToLibrary(game.gameId);
+                    item.appendChild(addButton);
+                }
+
+                const detailsButton = document.createElement("button");
+                detailsButton.textContent = "View Details & Reviews";
+                detailsButton.onclick = () => openGameDetails(game.gameId);
+                item.appendChild(detailsButton);
+            }
+
+            area.appendChild(item);
+        });
+// Load the user's total play time for each game
+        if (Object.keys(playTimeLabels).length > 0) {
+            fetch("/api/history/totals", {
+                headers: authHeaders()
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Could not load play time.");
+                    }
+                    return response.json();
+                })
+                .then(totals => {
+                    Object.keys(playTimeLabels).forEach(gameId => {
+                        const total = totals.find(
+                            item => Number(item.gameId) === Number(gameId)
+                        );
+
+                        const minutes = total ? total.totalMinutes : 0;
+                        const hours = Math.floor(minutes / 60);
+                        const remainingMinutes = minutes % 60;
+
+                        let timeText = "";
+
+                        if (hours > 0) {
+                            timeText += hours + (hours === 1 ? " hr" : " hrs");
+                        }
+
+                        if (remainingMinutes > 0) {
+                            if (timeText !== "") timeText += " ";
+                            timeText += remainingMinutes + " min";
+                        }
+
+                        if (timeText === "") {
+                            timeText = "0 min";
+                        }
+
+                        playTimeLabels[gameId].textContent =
+                            "Total time played: " + timeText;
+                    });
+                })
+                .catch(error => {
+                    Object.values(playTimeLabels).forEach(label => {
+                        label.textContent = "Total time played: Unavailable";
+                    });
+                    console.error(error);
+                });
+        }
+        if (games.length === 0) {
+            area.textContent = currentGameView === "library"
+                ? "Your library is empty. Browse Games to find something to play!"
+                : "No games found.";
+        }
+    }
+
+    async function addToLibrary(gameId) {
+        const response = await fetch("/api/library/" + gameId, {
+            method: "POST",
+            headers: authHeaders()
+        });
+
+        if (response.ok) {
+            alert("Game added to your library!");
+            await loadGames();
+        } else {
+            let message = "Could not add game to your library.";
+
+            try {
+                const error = await response.json();
+                message = error.error || message;
+            } catch (e) {}
+
+            alert(message);
+        }
+    }
+
+    async function removeFromLibrary(gameId) {
+        if (!confirm("Remove this game from your library?")) return;
+
+        const response = await fetch("/api/library/" + gameId, {
+            method: "DELETE",
+            headers: authHeaders()
+        });
+
+        if (response.ok) {
+            alert("Game removed from your library!");
+            await loadGames();
+        } else {
+            alert("Could not remove game from your library.");
+        }
+    }
+
+    // EMPLOYEE: ADD A GAME ON ITS OWN SCREEN
+
+    function openAddGame() {
+        if (!isEmployee) return;
+
+        document.getElementById("newGameTitle").value = "";
+        document.getElementById("newGameGenre").value = "";
+        document.getElementById("newGameDescription").value = "";
+        document.getElementById("newGameImage").value = "";
+        document.getElementById("employeeMessage").textContent = "";
+
+        const preview = document.getElementById("newGameImagePreview");
+        preview.src = "";
+        preview.classList.add("hidden");
+
+        if (newGamePreviewUrl) {
+            URL.revokeObjectURL(newGamePreviewUrl);
+            newGamePreviewUrl = null;
+        }
+
+        showSection("employeeAddSection");
+    }
+
+    function previewNewGameImage() {
+        const file = document.getElementById("newGameImage").files[0];
+        const preview = document.getElementById("newGameImagePreview");
+
+        if (newGamePreviewUrl) {
+            URL.revokeObjectURL(newGamePreviewUrl);
+            newGamePreviewUrl = null;
+        }
+
+        if (!file) {
+            preview.src = "";
+            preview.classList.add("hidden");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Please choose an image smaller than 5 MB.");
+            document.getElementById("newGameImage").value = "";
+            preview.src = "";
+            preview.classList.add("hidden");
+            return;
+        }
+
+        newGamePreviewUrl = URL.createObjectURL(file);
+        preview.src = newGamePreviewUrl;
+        preview.classList.remove("hidden");
+    }
+
+    async function saveNewGame() {
+        if (!isEmployee) {
+            alert("Only employees can add games.");
+            return;
+        }
+
+        const title = document.getElementById("newGameTitle").value.trim();
+        if (!title) {
+            alert("Please enter a game title.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("title", title);
+        formData.append("genre", document.getElementById("newGameGenre").value);
+        formData.append("description", document.getElementById("newGameDescription").value);
+
+        const image = document.getElementById("newGameImage").files[0];
+        if (image) formData.append("image", image);
+
+        const response = await fetch("/api/games/upload", {
+            method: "POST",
+            headers: {"Authorization": "Bearer " + token},
+            body: formData
+        });
+
+        if (response.ok) {
+            alert("Game added successfully!");
+            await openGames();
+        } else {
+            let message = "Could not add the game. Check that the game upload endpoint is configured.";
+            try {
+                const error = await response.json();
+                message = error.error || message;
+            } catch (e) {}
+            document.getElementById("employeeMessage").textContent = message;
+        }
+    }
+
+    // EMPLOYEE: EDIT A GAME IN ITS ORIGINAL CARD
+
+    function startEditGame(game) {
+        if (!isEmployee) return;
+
+        const item = document.getElementById("game-" + game.gameId);
+        if (!item) return;
+
+        item.innerHTML = `
+            <div class="inline-edit-form">
+                <h3>Edit ${escapeHTML(game.title)}</h3>
+
+                <label for="editTitle-${game.gameId}">Game Title</label>
+                <input id="editTitle-${game.gameId}" value="${escapeHTML(game.title)}">
+
+                <label for="editGenre-${game.gameId}">Genre</label>
+                <input id="editGenre-${game.gameId}" value="${escapeHTML(game.genre || "")}">
+
+                <label for="editDescription-${game.gameId}">Description</label>
+                <textarea id="editDescription-${game.gameId}">${escapeHTML(game.description || "")}</textarea>
+
+                <label for="editImage-${game.gameId}">Replace Game Cover Image (optional)</label>
+                <input
+                    id="editImage-${game.gameId}"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                >
+                ${game.imageUrl
+                    ? `<p>Current cover image:</p><img src="${escapeHTML(game.imageUrl)}" alt="Current game cover">`
+                    : ""}
+                <button onclick="saveEditedGame(${game.gameId})">Save Changes</button>
+                <button class="secondary" onclick="loadGames()">Cancel</button>
+            </div>
+        `;
+    }
+
+    async function saveEditedGame(gameId) {
+        if (!isEmployee) return;
+
+        const title = document.getElementById("editTitle-" + gameId).value.trim();
+        if (!title) {
+            alert("Please enter a game title.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("title", title);
+        formData.append("genre", document.getElementById("editGenre-" + gameId).value);
+        formData.append("description", document.getElementById("editDescription-" + gameId).value);
+
+        const image = document.getElementById("editImage-" + gameId).files[0];
+        if (image) formData.append("image", image);
+
+        const response = await fetch("/api/games/" + gameId, {
+            method: "PUT",
+            headers: {"Authorization": "Bearer " + token},
+            body: formData
+        });
+
+        if (response.ok) {
+            alert("Game updated successfully!");
+            await loadGames();
+        } else {
+            let message = "Could not update the game.";
+            try {
+                const error = await response.json();
+                message = error.error || message;
+            } catch (e) {}
+            alert(message);
+        }
+    }
+
+    // EMPLOYEE: DELETE A GAME
+
+    async function deleteGame(gameId) {
+        if (!isEmployee) return;
+
+        if (!confirm("Are you sure you want to delete this game?")) return;
+
+        const response = await fetch("/api/games/" + gameId, {
+            method: "DELETE",
+            headers: {"Authorization": "Bearer " + token}
+        });
+
+        if (response.ok) {
+            alert("Game deleted successfully!");
+            await loadGames();
+        } else {
+            alert("Could not delete the game.");
+        }
+    }
+
+    // RATINGS - REGULAR USERS ONLY
+
+
+    function formatRatingStars(rating) {
+        const fullStars = Math.floor(rating);
+        const hasHalfStar = rating % 1 !== 0;
+
+        return "★".repeat(fullStars) +
+            (hasHalfStar ? "½" : "") +
+            " (" + Number(rating).toFixed(1) + "/5)";
+    }
+
+
+    // Load the user's own review underneath a game card
+    async function loadMyReviewForCard(gameId, item, rateButton) {
+        try {
+            const response = await fetch(
+                "/api/ratings/my/game/" + gameId,
+                { headers: authHeaders() }
+            );
+
+            if (response.status === 204) {
+                return;
+            }
+
+            if (!response.ok) {
+                return;
+            }
+
+            const rating = await response.json();
+
+            const reviewSection = document.createElement("div");
+            reviewSection.className = "my-review";
+
+            const heading = document.createElement("h4");
+            heading.textContent = "Your Review";
+
+            const stars = document.createElement("p");
+            stars.className = "rating-stars";
+            stars.textContent = formatRatingStars(rating.rating);
+
+            const reviewText = document.createElement("p");
+            reviewText.textContent = rating.review || "You haven't written a review.";
+
+            const privacy = document.createElement("p");
+            privacy.className = "review-privacy";
+            privacy.textContent = rating.publicStatus
+                ? "Public review"
+                : "Private review";
+
+            reviewSection.append(heading, stars, reviewText, privacy);
+
+            item.appendChild(reviewSection);
+
+            rateButton.textContent = "Edit My Rating";
+
+        } catch (error) {
+            console.error("Could not load your review:", error);
+        }
+    }
+
+
+    // Open the visual rating window
+    async function rateGame(gameId) {
+        if (isEmployee) return;
+
+        let existingRating = null;
+
+        try {
+            const existingResponse = await fetch(
+                "/api/ratings/my/game/" + gameId,
+                { headers: authHeaders() }
+            );
+
+
+            if (existingResponse.status === 200) {
+                existingRating = await existingResponse.json();
+            } else if (existingResponse.status === 204) {
+                existingRating = null;
+            } else {
+                alert("Could not load your existing rating.");
+                return;
+            }
+
+        } catch (error) {
+            console.error("Rating lookup failed:", error);
+            alert("Rating error: " + error.message);
+            return;
+        }
+
+        // Create the rating window
+        const overlay = document.createElement("div");
+        overlay.className = "rating-modal-overlay";
+
+        const modal = document.createElement("div");
+        modal.className = "rating-modal";
+
+        const heading = document.createElement("h2");
+        heading.textContent = existingRating ? "Edit Your Rating" : "Rate This Game";
+
+        const instruction = document.createElement("p");
+        instruction.textContent = "Select a rating from 0.5 to 5 stars.";
+
+        const starContainer = document.createElement("div");
+        starContainer.className = "star-selector";
+
+        let selectedRating = existingRating
+            ? Number(existingRating.rating)
+            : 0;
+
+        const ratingLabel = document.createElement("p");
+        ratingLabel.className = "selected-rating";
+        ratingLabel.textContent = selectedRating
+            ? selectedRating.toFixed(1) + " / 5 stars"
+            : "No rating selected";
+
+        const reviewInput = document.createElement("textarea");
+        reviewInput.placeholder = "Write your review (optional)...";
+        reviewInput.maxLength = 1000;
+        reviewInput.value = existingRating ? existingRating.review || "" : "";
+
+        const publicLabel = document.createElement("label");
+        publicLabel.className = "public-review-option";
+
+        const publicCheckbox = document.createElement("input");
+        publicCheckbox.type = "checkbox";
+        publicCheckbox.checked = existingRating
+            ? existingRating.publicStatus
+            : true;
+
+        publicLabel.append(publicCheckbox, document.createTextNode(" Make my review public"));
+
+        // Create five clickable stars
+        const starButtons = [];
+
+        function updateStars() {
+            starButtons.forEach((star, index) => {
+                const fillPercentage = Math.max(
+                    0,
+                    Math.min(100, (selectedRating - index) * 100)
+                );
+
+                star.style.background =
+                    "linear-gradient(to right, #f5b301 " +
+                    fillPercentage + "%, #ccc " +
+                    fillPercentage + "%)";
+
+                star.style.backgroundClip = "text";
+                star.style.webkitBackgroundClip = "text";
+                star.style.color = "transparent";
+            });
+
+            ratingLabel.textContent = selectedRating
+                ? selectedRating.toFixed(1) + " / 5 stars"
+                : "No rating selected";
+        }
+
+        for (let i = 0; i < 5; i++) {
+            const star = document.createElement("button");
+            star.type = "button";
+            star.className = "star-button";
+            star.textContent = "★";
+            star.title = "Select " + (i + 1) + " stars";
+
+            star.onclick = (event) => {
+                const rectangle = star.getBoundingClientRect();
+                const clickedHalf = event.clientX <
+                    rectangle.left + rectangle.width / 2;
+
+                selectedRating = i + (clickedHalf ? 0.5 : 1);
+
+                updateStars();
+            };
+
+            starButtons.push(star);
+            starContainer.appendChild(star);
+        }
+
+        updateStars();
+
+        // Submit button
+        const submitButton = document.createElement("button");
+        submitButton.textContent = existingRating
+            ? "Save Changes"
+            : "Submit Rating";
+
+        submitButton.onclick = async () => {
+            if (selectedRating < 0.5) {
+                alert("Please select a star rating.");
+                return;
+            }
+
+            const requestBody = {
+                rating: selectedRating,
+                review: reviewInput.value,
+                publicStatus: publicCheckbox.checked
+            };
+
+            let response;
+
+            try {
+                if (existingRating) {
+                    response = await fetch(
+                        "/api/ratings/" + existingRating.ratingId,
+                        {
+                            method: "PUT",
+                            headers: authHeaders(),
+                            body: JSON.stringify(requestBody)
+                        }
+                    );
+                } else {
+                    response = await fetch("/api/ratings", {
+                        method: "POST",
+                        headers: authHeaders(),
+                        body: JSON.stringify({
+                            gameId: gameId,
+                            ...requestBody
+                        })
+                    });
+                }
+
+                if (response.ok) {
+                    alert(existingRating
+                        ? "Your rating has been updated!"
+                        : "Your rating has been submitted!");
+
+                    overlay.remove();
+                    await loadGames();
+
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    alert(error.error || "Could not save your rating.");
+                }
+
+            } catch (error) {
+                alert("Could not connect to the server.");
+            }
+        };
+
+        // Cancel button
+        const cancelButton = document.createElement("button");
+        cancelButton.textContent = "Cancel";
+        cancelButton.className = "cancel-button";
+        cancelButton.onclick = () => overlay.remove();
+
+        modal.append(
+            heading,
+            instruction,
+            starContainer,
+            ratingLabel,
+            reviewInput,
+            publicLabel,
+            submitButton,
+            cancelButton
+        );
+
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+    }
+
+    async function openGameDetails(gameId) {
+        const game = currentGames.find(g => g.gameId === gameId);
+
+        if (!game) {
+            alert("Could not find this game.");
+            return;
+        }
+
+        const overlay = document.createElement("div");
+        overlay.className = "rating-modal-overlay";
+
+        const modal = document.createElement("div");
+        modal.className = "details-modal";
+
+        const heading = document.createElement("h2");
+        heading.textContent = game.title;
+
+        const genre = document.createElement("p");
+        genre.textContent = "Genre: " + (game.genre || "Not specified");
+
+        const description = document.createElement("p");
+        description.textContent = game.description || "No description available.";
+
+        if (game.imageUrl) {
+            const image = document.createElement("img");
+            image.src = game.imageUrl;
+            image.className = "details-image";
+            image.alt = game.title;
+            modal.appendChild(image);
+        }
+
+        const reviewsHeading = document.createElement("h3");
+        reviewsHeading.textContent = "Public Reviews";
+
+        const reviewsArea = document.createElement("div");
+        reviewsArea.className = "public-reviews";
+
+        modal.append(heading, genre, description, reviewsHeading, reviewsArea);
+
+        const closeButton = document.createElement("button");
+        closeButton.textContent = "Close";
+        closeButton.className = "cancel-button";
+        closeButton.onclick = () => overlay.remove();
+
+        modal.appendChild(closeButton);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        try {
+            const response = await fetch(
+                "/api/ratings/game/" + gameId
+            );
+
+            if (!response.ok) {
+                reviewsArea.textContent = "Could not load reviews.";
+                return;
+            }
+
+            const reviews = await response.json();
+
+            if (reviews.length === 0) {
+                reviewsArea.textContent = "No public reviews yet.";
+                return;
+            }
+
+            const average = reviews.reduce(
+                (total, review) => total + Number(review.rating), 0
+            ) / reviews.length;
+
+            const averageText = document.createElement("p");
+            averageText.className = "rating-stars";
+            averageText.textContent =
+                "Average rating: " + average.toFixed(1) +
+                " / 5 (" + reviews.length + " reviews)";
+
+            reviewsArea.appendChild(averageText);
+
+            reviews.forEach(review => {
+                const reviewItem = document.createElement("div");
+                reviewItem.className = "public-review-item";
+
+                const username = document.createElement("strong");
+                username.textContent = review.username;
+
+                const stars = document.createElement("p");
+                stars.className = "rating-stars";
+                stars.textContent = formatRatingStars(Number(review.rating));
+
+                const reviewText = document.createElement("p");
+                reviewText.textContent = review.review ||
+                    "This user did not leave a written review.";
+
+                reviewItem.append(username, stars, reviewText);
+                reviewsArea.appendChild(reviewItem);
+            });
+
+        } catch (error) {
+            reviewsArea.textContent = "Could not connect to the server.";
+        }
+    }
+
+    // PROFILE
+
+    async function openProfile() {
+        showSection("profileSection");
+        await loadProfile();
+    }
+
+    async function loadProfile() {
+        const response = await fetch("/api/profile", {
+            headers: authHeaders()
+        });
+
+        if (!response.ok) {
+            alert("Please log in again.");
+            return;
+        }
+
+        const profile = await response.json();
+
+        document.getElementById("displayName").value = profile.displayName || "";
+        document.getElementById("bio").value = profile.bio || "";
+
+        const preview = document.getElementById("profileImagePreview");
+        if (profile.profileImageUrl) {
+            preview.src = profile.profileImageUrl;
+            preview.classList.remove("hidden");
+        } else {
+            preview.src = "";
+            preview.classList.add("hidden");
+        }
+
+        document.getElementById("profileImage").value = "";
+    }
+
+    function previewProfileImage() {
+        const file = document.getElementById("profileImage").files[0];
+        const preview = document.getElementById("profileImagePreview");
+
+        if (profilePreviewUrl) {
+            URL.revokeObjectURL(profilePreviewUrl);
+            profilePreviewUrl = null;
+        }
+
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Please choose an image smaller than 5 MB.");
+            document.getElementById("profileImage").value = "";
+            return;
+        }
+
+        profilePreviewUrl = URL.createObjectURL(file);
+        preview.src = profilePreviewUrl;
+        preview.classList.remove("hidden");
+    }
+
+    async function loadProfileThumbnail() {
+        const response = await fetch("/api/profile", {
+            headers: authHeaders()
+        });
+
+        if (!response.ok) return;
+
+        const profile = await response.json();
+        const image = document.getElementById("profileThumbnail");
+        const initial = document.getElementById("profileInitial");
+
+        if (profile.profileImageUrl) {
+            image.src = profile.profileImageUrl;
+            image.classList.remove("hidden");
+            initial.classList.add("hidden");
+        } else {
+            image.classList.add("hidden");
+            initial.classList.remove("hidden");
+        }
+    }
+
+    async function updateProfile() {
+        const formData = new FormData();
+        formData.append("displayName", document.getElementById("displayName").value);
+        formData.append("bio", document.getElementById("bio").value);
+
+        const image = document.getElementById("profileImage").files[0];
+        if (image) formData.append("image", image);
+
+        const response = await fetch("/api/profile", {
+            method: "PUT",
+            headers: {"Authorization": "Bearer " + token},
+            body: formData
+        });
+
+        if (response.ok) {
+            alert("Profile updated!");
+            await loadProfile();
+            await loadProfileThumbnail();
+        } else {
+            let message = "Could not update profile.";
+            try {
+                const error = await response.json();
+                message = error.error || message;
+            } catch (e) {}
+            alert(message);
+        }
+    }
+
+    // GAME HISTORY - REGULAR USERS ONLY
+
+    async function openHistory() {
+        if (isEmployee) return;
+        showSection("historySection");
+        await loadHistory();
+    }
+
+    async function loadHistory() {
+        if (isEmployee) return;
+
+        const response = await fetch("/api/history", {
+            headers: authHeaders()
+        });
+
+        if (!response.ok) {
+            alert("Please log in again.");
+            return;
+        }
+
+        const history = await response.json();
+        const area = document.getElementById("historyResults");
+        area.innerHTML = "";
+
+        history.forEach(item => {
+            const entry = document.createElement("div");
+            entry.className = "history-item";
+
+            if (item.imageUrl) {
+                const image = document.createElement("img");
+                image.src = item.imageUrl;
+                image.className = "history-image";
+                image.alt = item.gameTitle || "Game";
+                entry.appendChild(image);
+            }
+
+            const title = document.createElement("h3");
+            title.textContent = item.gameTitle || "Game ID: " + item.gameId;
+
+            const duration = document.createElement("p");
+            duration.textContent =
+                "Total time played: " + (item.durationMinutes ?? 0) + " minutes";
+
+            const lastPlayed = document.createElement("p");
+            lastPlayed.textContent =
+                "Last played: " +
+                (item.lastPlayed
+                    ? new Date(item.lastPlayed).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                    })
+                    : "Not available");
+
+            entry.append(title, duration, lastPlayed);
+            area.appendChild(entry);
+        });
+
+        if (history.length === 0) {
+            area.textContent = "You haven't played any games yet.";
+        }
+    }
+
+    // LOGOUT
+
+    function logout() {
+        localStorage.removeItem("token");
+        token = null;
+        isEmployee = false;
+
+        document.getElementById("mainPage").classList.add("hidden");
+        document.getElementById("loginPage").classList.remove("hidden");
+        document.getElementById("loginMessage").textContent = "You have logged out.";
+        document.getElementById("welcomeMessage").textContent = "";
+    }
+
+    async function openSessionForm() {
+        const select = document.getElementById("sessionGame");
+
+        // Get the user's library
+        const response = await fetch("/api/library", {
+            headers: authHeaders()
+        });
+
+        if (!response.ok) {
+            alert("Could not load your library.");
+            return;
+        }
+
+        const games = await response.json();
+
+        select.innerHTML = "";
+
+        if (games.length === 0) {
+            alert("Your library is empty. Add a game first!");
+            return;
+        }
+
+        games.forEach(game => {
+            const option = document.createElement("option");
+            option.value = game.gameId;
+            option.textContent = game.title;
+            select.appendChild(option);
+        });
+
+        // Default date to today
+        document.getElementById("sessionDate").value =
+            new Date().toLocaleDateString("en-CA");
+
+        document.getElementById("sessionDuration").value = "";
+
+        document.getElementById("sessionModal").style.display = "flex";
+    }
+
+    function closeSessionForm() {
+        document.getElementById("sessionModal").style.display = "none";
+    }
+
+    async function saveGameSession() {
+        const gameId = Number(document.getElementById("sessionGame").value);
+        const durationMinutes = Number(document.getElementById("sessionDuration").value);
+        const date = document.getElementById("sessionDate").value;
+
+        if (!gameId || !durationMinutes || durationMinutes <= 0 || !date) {
+            alert("Please select a game, enter a valid play time, and choose a date.");
+            return;
+        }
+
+        const response = await fetch("/api/history", {
+            method: "POST",
+            headers: {
+                ...authHeaders(),
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                gameId: gameId,
+                durationMinutes: durationMinutes,
+                date: date
+            })
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            alert(error.error || "Could not save game session.");
+            return;
+        }
+
+        alert("Game session saved successfully!");
+
+        closeSessionForm();
+
+        // Refresh the library and history
+        if (typeof loadGames === "function") {
+            await loadGames();
+        }
+    }
+
+</script>
+
+<div id="sessionModal" class="rating-modal-overlay" style="display:none;">
+    <div class="rating-modal">
+        <h2>Log Game Session</h2>
+
+        <label for="sessionGame">Select Game:</label>
+        <select id="sessionGame">
+        </select>
+
+        <label for="sessionDuration">Time Played (minutes):</label>
+        <input type="number" id="sessionDuration" min="1" placeholder="Example: 90">
+
+        <label for="sessionDate">Date Played:</label>
+        <input type="date" id="sessionDate">
+
+        <br><br>
+
+        <button onclick="saveGameSession()">Save Session</button>
+        <button class="cancel-button" onclick="closeSessionForm()">Cancel</button>
+    </div>
+</div>
 
 </body>
 </html>
+
